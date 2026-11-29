@@ -6,7 +6,7 @@
   <title>שכבות אשדוד: תישאול מידע מרחבי</title>
   <meta name="description" content="מערכת לתישאול מידע מרחבי לעיר אשדוד על בסיס נתוני OpenStreetMap פתוחים.">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -76,46 +76,53 @@
     <!-- כלים -->
     <section class="page" id="tools" data-page="tools">
       <div class="tools-grid">
-        <aside class="panel layers" aria-label="שכבות מידע">
-          <header class="panel-head">
-            <h2>שכבות מידע</h2>
-            <span class="status" id="status" aria-live="polite">ממתין לנתונים</span>
-          </header>
-          <div class="layer-list" id="layerList"></div>
-          <form id="addrForm" class="addr-form" autocomplete="off">
-            <label for="addrInput" class="sr-only">חיפוש כתובת באשדוד</label>
-            <input id="addrInput" type="text" placeholder="חיפוש כתובת, למשל: הרצל 1" dir="rtl">
-            <button type="submit" class="btn solid">מצא</button>
-          </form>
-          <p class="addr-result" id="addrResult" aria-live="polite"></p>
-          <div class="ratio-note">מקרא: שחור לנתון ראשי, אפור לנתון משני, צבע רק לשכבה שנבחרה.</div>
-        </aside>
+        <div class="sidebar" aria-label="לוח צד">
+          <aside class="panel layers" aria-label="שכבות מידע">
+            <header class="panel-head">
+              <h2>שכבות מידע</h2>
+              <span class="status" id="status" aria-live="polite">ממתין לנתונים</span>
+            </header>
+            <div class="layer-list" id="layerList"></div>
+            <form id="addrForm" class="addr-form" autocomplete="off">
+              <label for="addrInput" class="sr-only">חיפוש כתובת באשדוד</label>
+              <input id="addrInput" type="text" placeholder="חיפוש כתובת, למשל: הרצל 1" dir="rtl">
+              <button type="submit" class="btn solid">מצא</button>
+            </form>
+            <p class="addr-result" id="addrResult" aria-live="polite"></p>
+          </aside>
+
+          <aside class="panel query" aria-label="שאילתה">
+            <header class="panel-head"><h2>שאלה</h2></header>
+            <form id="queryForm" class="query-form" autocomplete="off">
+              <label for="queryInput" class="sr-only">כתבו שאלה</label>
+              <input id="queryInput" type="text" placeholder="למשל: כמה תחנות אוטובוס ברדיוס 300 מטר מגני ילדים" dir="rtl">
+              <button type="submit" class="btn solid">שאלו</button>
+            </form>
+            <div class="presets" role="list">
+              <button class="preset" data-q="schools_radius" role="listitem">בתי ספר ליד מקלטים</button>
+              <button class="preset" data-q="shelters_count" role="listitem">כמה מקלטים יש בעיר</button>
+              <button class="preset" data-q="kinder_nearby" role="listitem">גני ילדים ליד מקלטים</button>
+            </div>
+            <div class="answer" id="answer" aria-live="polite">
+              <p class="muted">שאלה שתישאל תופיע כאן עם ספירה, שלבים ומקור.</p>
+            </div>
+            <details class="sources-box">
+              <summary>מקור הנתון לכל תשובה</summary>
+              <p id="sourceLine">OpenStreetMap, Overpass API.</p>
+            </details>
+          </aside>
+        </div>
 
         <div class="map-wrap">
+          <div class="basemaps" role="group" aria-label="מפת בסיס">
+            <button class="basemap-btn" data-basemap="minimal" aria-pressed="true">מינימלי</button>
+            <button class="basemap-btn" data-basemap="satellite" aria-pressed="false">לווין</button>
+            <button class="basemap-btn" data-basemap="topo" aria-pressed="false">טופוגרפית</button>
+            <button class="basemap-btn" data-basemap="3d" aria-pressed="false">תלת ממד</button>
+          </div>
           <div id="map" role="region" aria-label="מפת אשדוד"></div>
           <div class="legend" id="legend" aria-label="מקרא"></div>
         </div>
-
-        <aside class="panel query" aria-label="שאילתה">
-          <header class="panel-head"><h2>שאלה</h2></header>
-          <form id="queryForm" class="query-form" autocomplete="off">
-            <label for="queryInput" class="sr-only">כתבו שאלה</label>
-            <input id="queryInput" type="text" placeholder="למשל: כמה מוסדות חינוך ברדיוס 500 מטר" dir="rtl">
-            <button type="submit" class="btn solid">שאלו</button>
-          </form>
-          <div class="presets" role="list">
-            <button class="preset" data-q="schools_radius" role="listitem">מוסדות חינוך ליד מקלטים</button>
-            <button class="preset" data-q="shelters_count" role="listitem">כמה מקלטים יש בעיר</button>
-            <button class="preset" data-q="kinder_nearby" role="listitem">גני ילדים ברדיוס 300 מ' מכל מקלט</button>
-          </div>
-          <div class="answer" id="answer" aria-live="polite">
-            <p class="muted">שאלה שתישאל תופיע כאן עם ספירה, מקרא ומקור.</p>
-          </div>
-          <details class="sources-box">
-            <summary>מקור הנתון לכל תשובה</summary>
-            <p id="sourceLine">OpenStreetMap, Overpass API.</p>
-          </details>
-        </aside>
       </div>
     </section>
 
@@ -134,7 +141,7 @@
     <span>נתונים: &copy; תורמי OpenStreetMap (ODbL)</span>
   </footer>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
