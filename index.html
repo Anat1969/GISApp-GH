@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>שכבות אשדוד: תישאול מידע מרחבי</title>
+  <meta name="description" content="מערכת לתישאול מידע מרחבי לעיר אשדוד על בסיס נתוני OpenStreetMap פתוחים.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <a class="brand" href="#cover" aria-label="לבית">
+      <span class="brand-name">שכבות אשדוד</span>
+    </a>
+    <nav class="nav" aria-label="ניווט ראשי">
+      <a href="#cover" data-page="cover">כריכה</a>
+      <a href="#intro" data-page="intro">פתיחה</a>
+      <a href="#tools" data-page="tools">כלים</a>
+      <a href="#works" data-page="works">יצירות</a>
+    </nav>
+    <button class="logo-btn" id="aiMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="תפריט פעולות">
+      <img src="assets/logo.svg" alt="" width="34" height="34">
+    </button>
+    <div class="ai-menu" id="aiMenu" role="menu" hidden>
+      <button role="menuitem" data-action="reset">איפוס שאילתה</button>
+      <button role="menuitem" data-action="export">ייצוא תוצאות ל-CSV</button>
+      <button role="menuitem" data-action="share">העתקת קישור לשאילתה</button>
+      <button role="menuitem" data-action="about">על הנתונים</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- כריכה -->
+    <section class="page cover" id="cover" data-page="cover">
+      <div class="cover-art" aria-hidden="true">
+        <svg viewBox="0 0 800 500" class="cover-svg">
+          <g class="layer l1"><path d="M40 330 L200 260 L360 320 L520 240 L760 330 L760 460 L40 460Z"/></g>
+          <g class="layer l2"><path d="M60 300 L220 220 L380 290 L560 200 L740 300 L740 440 L60 440Z"/></g>
+          <g class="layer l3"><path d="M90 270 L260 190 L420 250 L600 170 L720 260 L720 420 L90 420Z"/></g>
+          <circle class="pin p1" cx="260" cy="210" r="7"/>
+          <circle class="pin p2" cx="520" cy="200" r="7"/>
+          <circle class="pin p3" cx="640" cy="300" r="7"/>
+        </svg>
+      </div>
+      <div class="cover-text">
+        <p class="kicker">אשדוד, מבט שכבתי</p>
+        <h1 class="cover-title">שאלו את העיר<br>איפה ומה</h1>
+        <p class="haiku">שכבה על שכבה,<br>כל מבנה מספר את עצמו,<br>והמפה עונה.</p>
+        <div class="cover-actions">
+          <a class="btn solid" href="#tools">להתחיל לשאול</a>
+          <a class="btn ghost" href="#intro">למה ואיך</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- פתיחה -->
+    <section class="page" id="intro" data-page="intro">
+      <h2>על מה המערכת הזו</h2>
+      <p class="lead">נתון גיאוגרפי הוא כל אובייקט שניתן למקם במרחב. המערכת מאפשרת לשאול שאלות על שכבות כאלה בעיר אשדוד, ולקבל תשובה על המפה, עם מקרא, ספירה ומקור לכל נתון.</p>
+      <ol class="steps">
+        <li><strong>בוחרים שכבות</strong> מתוך הרשימה בצד.</li>
+        <li><strong>שואלים</strong> שאלה בשפה פשוטה, או בוחרים שאלה מוכנה.</li>
+        <li><strong>קוראים</strong> את התשובה: ספירה, מפה, ומקור.</li>
+      </ol>
+      <h3>מקורות הנתונים</h3>
+      <ul class="sources">
+        <li><strong>OpenStreetMap</strong> דרך Overpass API (חינמי, פתוח, מותנה ברישיון ODbL).</li>
+        <li><strong>Nominatim</strong> לחיפוש כתובת (חינמי, עם הגבלת קצב).</li>
+        <li><strong>OpenStreetMap</strong> אריחי מפה (חינמי).</li>
+      </ul>
+      <p class="note">המערכת לא מציגה נתוני מוסדות ביטחון, ולא נתונים רגישים. זו גרסה לדוגמה לעיון ולשיתוף, לא מקור רשמי של העירייה.</p>
+    </section>
+
+    <!-- כלים -->
+    <section class="page" id="tools" data-page="tools">
+      <div class="tools-grid">
+        <aside class="panel layers" aria-label="שכבות מידע">
+          <header class="panel-head">
+            <h2>שכבות מידע</h2>
+            <span class="status" id="status" aria-live="polite">ממתין לנתונים</span>
+          </header>
+          <div class="layer-list" id="layerList"></div>
+          <form id="addrForm" class="addr-form" autocomplete="off">
+            <label for="addrInput" class="sr-only">חיפוש כתובת באשדוד</label>
+            <input id="addrInput" type="text" placeholder="חיפוש כתובת, למשל: הרצל 1" dir="rtl">
+            <button type="submit" class="btn solid">מצא</button>
+          </form>
+          <p class="addr-result" id="addrResult" aria-live="polite"></p>
+          <div class="ratio-note">מקרא: שחור לנתון ראשי, אפור לנתון משני, צבע רק לשכבה שנבחרה.</div>
+        </aside>
+
+        <div class="map-wrap">
+          <div id="map" role="region" aria-label="מפת אשדוד"></div>
+          <div class="legend" id="legend" aria-label="מקרא"></div>
+        </div>
+
+        <aside class="panel query" aria-label="שאילתה">
+          <header class="panel-head"><h2>שאלה</h2></header>
+          <form id="queryForm" class="query-form" autocomplete="off">
+            <label for="queryInput" class="sr-only">כתבו שאלה</label>
+            <input id="queryInput" type="text" placeholder="למשל: כמה מוסדות חינוך ברדיוס 500 מטר" dir="rtl">
+            <button type="submit" class="btn solid">שאלו</button>
+          </form>
+          <div class="presets" role="list">
+            <button class="preset" data-q="schools_radius" role="listitem">מוסדות חינוך ליד מקלטים</button>
+            <button class="preset" data-q="shelters_count" role="listitem">כמה מקלטים יש בעיר</button>
+            <button class="preset" data-q="kinder_nearby" role="listitem">גני ילדים ברדיוס 300 מ' מכל מקלט</button>
+          </div>
+          <div class="answer" id="answer" aria-live="polite">
+            <p class="muted">שאלה שתישאל תופיע כאן עם ספירה, מקרא ומקור.</p>
+          </div>
+          <details class="sources-box">
+            <summary>מקור הנתון לכל תשובה</summary>
+            <p id="sourceLine">OpenStreetMap, Overpass API.</p>
+          </details>
+        </aside>
+      </div>
+    </section>
+
+    <!-- יצירות -->
+    <section class="page" id="works" data-page="works">
+      <h2>יצירות</h2>
+      <p class="lead">עיון בנתונים כחומר גלם לדמיון מסומן. כל יצירה מציינת את השאלה ממנה נולדה.</p>
+      <article class="work">
+        <h3>שאלה אחת, שלוש ערים</h3>
+        <p>השוואת מספר המקלטים לאלף תושבים בין ערים. הרעיון נשאר בשלב תכנון ולא מוצג כעובדה.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>נתונים: &copy; תורמי OpenStreetMap (ODbL)</span>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
